@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "域名下载分流",
-  "version": "1.0.0",
-  "description": "按域名（含 localhost / IP）将下载文件分流到不同文件夹，本地调试地址支持按站点名称命名并可编辑。",
+  "version": "1.1.0",
+  "description": "按域名（含 localhost / IP）分流下载；支持多域名同文件夹与批量优化。",
   "permissions": [
     "downloads",
     "storage",
