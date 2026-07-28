@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>域名下载分流 · 设置</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <div class="shell">
+      <header class="hero">
+        <div class="brand-block">
+          <p class="brand">域名下载分流</p>
+          <h1>按站点整理下载，本地调试也能分清项目</h1>
+          <p class="lede">
+            普通域名按主机名分流；<code>localhost:3100</code> 这类本地地址会按页面标题生成文件夹名，并随时可改。
+          </p>
+        </div>
+        <div class="hero-aside">
+          <label class="switch-card" for="enabled">
+            <span class="switch-copy">
+              <strong>启用分流</strong>
+              <small>关闭后恢复浏览器默认下载行为</small>
+            </span>
+            <input id="enabled" type="checkbox" role="switch" />
+            <span class="switch-ui" aria-hidden="true"></span>
+          </label>
+          <label class="field compact">
+            <span>未匹配时的兜底文件夹</span>
+            <input id="defaultFolder" type="text" placeholder="留空 = 下载根目录" autocomplete="off" />
+          </label>
+        </div>
+      </header>
+
+      <section class="panel tip-panel">
+        <div>
+          <h2>路径说明</h2>
+          <p>
+            实际保存位置为浏览器「下载」目录下的相对路径，例如
+            <code>~/Downloads/<span id="pathPreview">站点名</span>/file.zip</code>。
+            Chrome 出于安全限制，无法指定到任意绝对路径。
+          </p>
+        </div>
+        <button type="button" class="btn ghost" id="btnReloadTabs">扫描当前标签页</button>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow local">本地调试</p>
+            <h2>localhost / IP · 按端口区分项目</h2>
+            <p class="section-desc">同一端口在不同时期可能对应不同项目。未手动改名时，会跟随页面标题更新建议名。</p>
+          </div>
+          <button type="button" class="btn primary" id="btnAddLocal">+ 添加本地规则</button>
+        </div>
+        <div id="localRules" class="rule-list"></div>
+        <p id="localEmpty" class="empty">还没有本地规则。从本地站点下载一次，或点右上角添加。</p>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">网站规则</p>
+            <h2>常规域名</h2>
+            <p class="section-desc">按主机名匹配，例如 github.com。首次下载会自动读取站点标题作为文件夹名。</p>
+          </div>
+          <button type="button" class="btn primary" id="btnAddSite">+ 添加网站规则</button>
+        </div>
+        <div id="siteRules" class="rule-list"></div>
+        <p id="siteEmpty" class="empty">还没有网站规则。</p>
+      </section>
+
+      <footer class="foot">
+        <span>规则保存在本机 Chrome 扩展存储中</span>
+        <span id="status" class="status" role="status"></span>
+      </footer>
+    </div>
+
+    <dialog id="editDialog">
+      <form method="dialog" id="editForm">
+        <header>
+          <h3 id="dialogTitle">编辑规则</h3>
+          <p id="dialogHint">本地地址请带上端口，例如 localhost:3100</p>
+        </header>
+        <label class="field">
+          <span>匹配地址</span>
+          <input id="editMatch" type="text" required placeholder="localhost:3100 或 example.com" />
+        </label>
+        <label class="field">
+          <span>文件夹名称</span>
+          <input id="editFolder" type="text" placeholder="留空则用站点名生成" />
+        </label>
+        <label class="field">
+          <span>备注 / 站点名</span>
+          <input id="editSiteName" type="text" placeholder="可选，用于识别" />
+        </label>
+        <div class="dialog-actions">
+          <button type="button" class="btn ghost" id="btnUseTitle" hidden>用当前标签页标题</button>
+          <div class="spacer"></div>
+          <button value="cancel" class="btn ghost">取消</button>
+          <button value="confirm" class="btn primary">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
