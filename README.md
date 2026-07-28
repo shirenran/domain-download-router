@@ -70,6 +70,10 @@ icons/
 
 Issue 与 Pull Request 都欢迎。改动前请先说明使用场景；保持 Manifest V3，并尽量复用现有 `lib/` 逻辑。
 
+## 友情链接
+
+- [LINUX DO](https://linux.do)
+
 ## License
 
 [MIT](LICENSE) © shirenran
