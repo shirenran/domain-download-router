@@ -3,6 +3,7 @@ import {
   parseDownloadOrigin,
   sanitizeFolderName,
   folderNameFromTitle,
+  isWeakFolderName,
 } from "../lib/host.js";
 import {
   loadSettings,
@@ -15,6 +16,7 @@ import {
   dedupeRulesByMatchKey,
   normalizeAllFolders,
   upsertRule,
+  loadLastRoute,
 } from "../lib/storage.js";
 
 const els = {
@@ -25,6 +27,7 @@ const els = {
   localEmpty: document.getElementById("localEmpty"),
   siteEmpty: document.getElementById("siteEmpty"),
   pathPreview: document.getElementById("pathPreview"),
+  lastRoute: document.getElementById("lastRoute"),
   status: document.getElementById("status"),
   btnAddLocal: document.getElementById("btnAddLocal"),
   btnAddSite: document.getElementById("btnAddSite"),
@@ -61,8 +64,71 @@ init();
 
 async function init() {
   settings = await loadSettings();
+  const fixed = await migrateWeakFolders(settings);
+  if (fixed > 0) {
+    settings = await loadSettings();
+  }
   render();
   bind();
+  await renderLastRoute();
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes.ddr_last_route) renderLastRoute();
+  });
+  if (fixed > 0) {
+    flash(`已自动纠正 ${fixed} 条弱文件夹名（如 o2o）`);
+  }
+}
+
+async function renderLastRoute() {
+  if (!els.lastRoute) return;
+  const last = await loadLastRoute();
+  if (!last) {
+    els.lastRoute.textContent =
+      "下载一次后，这里会显示上次分流依据（用于排查 iframe/CDN）。";
+    return;
+  }
+  const when = last.at ? new Date(last.at).toLocaleString() : "";
+  const lines = [
+    `上次分流 ${when}`,
+    `结果：${last.matchKey || "—"} → 文件夹「${last.folder || "—"}」`,
+    `依据：${last.source || "—"} ${last.note ? `（${last.note}）` : ""}`,
+    last.referrer ? `referrer：${shortUrl(last.referrer)}` : "referrer：（空）",
+    last.finalUrl || last.url
+      ? `下载：${shortUrl(last.finalUrl || last.url)}`
+      : "",
+  ].filter(Boolean);
+  els.lastRoute.textContent = lines.join(" · ");
+}
+
+function shortUrl(u) {
+  try {
+    const x = new URL(u);
+    return x.hostname + (x.pathname.length > 40 ? x.pathname.slice(0, 40) + "…" : x.pathname);
+  } catch {
+    return String(u || "").slice(0, 80);
+  }
+}
+
+/** 打开设置页时，把误锁成子域名前缀的文件夹名纠正掉 */
+async function migrateWeakFolders(current) {
+  let fixed = 0;
+  const now = Date.now();
+  const nextRules = current.rules.map((r) => {
+    if (!isWeakFolderName(r.folder, r.matchKey || r.hostname)) return r;
+    const nextFolder = folderNameFromTitle(r.siteName || "", r.matchKey || r.hostname);
+    if (!nextFolder || nextFolder === r.folder) return r;
+    if (isWeakFolderName(nextFolder, r.matchKey || r.hostname)) return r;
+    fixed += 1;
+    return {
+      ...r,
+      folder: nextFolder,
+      userEdited: false,
+      updatedAt: now,
+    };
+  });
+  if (!fixed) return 0;
+  await saveSettings({ ...current, rules: nextRules });
+  return fixed;
 }
 
 function bind() {
@@ -318,13 +384,22 @@ function bindCardEvents() {
     });
 
     const folderInput = card.querySelector('[data-action="folder"]');
-    folderInput.addEventListener("change", async () => {
+    const commitFolder = async () => {
       const folder = sanitizeFolderName(folderInput.value, "untitled");
       folderInput.value = folder;
+      const rule = settings.rules.find((r) => r.id === id);
+      if (rule && rule.folder === folder && rule.userEdited) return;
       await updateRule(id, { folder, userEdited: true });
       settings = await loadSettings();
       render();
       flash("已更新文件夹名称");
+    };
+    folderInput.addEventListener("change", commitFolder);
+    folderInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        folderInput.blur();
+      }
     });
 
     card.querySelector('[data-action="edit"]').addEventListener("click", () => {

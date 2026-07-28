@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "域名下载分流",
-  "version": "1.1.0",
-  "description": "按域名（含 localhost / IP）分流下载；支持多域名同文件夹与批量优化。",
+  "version": "1.2.1",
+  "description": "按地址栏业务域名分流；识别 iframe（如 o2o 内嵌 yly）与 CDN（storage.jd.com）。",
   "permissions": [
     "downloads",
     "storage",

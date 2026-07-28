@@ -18,7 +18,7 @@
     <div class="shell">
       <header class="hero">
         <h1 class="brand">域名下载分流</h1>
-        <p class="lede">按域名把下载分到子文件夹。本地端口也能分清项目。</p>
+        <p class="lede">按发起下载的页面域名分流（不是 CDN 地址）。本地端口也能分清项目。</p>
         <div class="hero-controls">
           <label class="switch-card" for="enabled">
             <span class="switch-copy">
@@ -42,6 +42,11 @@
           保存路径 = 浏览器「下载」目录下的相对子文件夹，例如
           <code>下载/<span id="pathPreview">站点名</span>/file.zip</code>（Windows 亦同）。Chrome 无法指定任意绝对路径。
         </p>
+      </section>
+
+      <section class="path-tip debug-tip" aria-label="上次分流">
+        <span class="path-tip-dot" aria-hidden="true"></span>
+        <p id="lastRoute">下载一次后，这里会显示上次分流依据（用于排查 iframe/CDN）。</p>
       </section>
 
       <section class="panel">
