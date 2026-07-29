@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue.svg)](manifest.json)
-[![Version](https://img.shields.io/badge/version-1.1.0-informational.svg)](manifest.json)
+[![Version](https://img.shields.io/badge/version-1.2.1-informational.svg)](manifest.json)
 
 Chrome / Edge 扩展：按**发起下载的页面域名**（含 `localhost` / IP）把文件分到不同子文件夹，避免全部堆在「下载」目录。优先用页面 `referrer` / 当前标签页，而不是 CDN 的 `finalUrl`（例如在 `o2o.jd.com` 下载不会落到 `storage.jd.com`）。
 
