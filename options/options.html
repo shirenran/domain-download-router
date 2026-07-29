@@ -7,116 +7,226 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="options.css" />
   </head>
   <body>
-    <div class="path-strip" aria-hidden="true"></div>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" />
+            </svg>
+          </div>
+          <div>
+            <p class="brand-kicker">网络工具</p>
+            <p class="brand-name">域名分流</p>
+          </div>
+        </div>
 
-    <div class="shell">
-      <header class="hero">
-        <h1 class="brand">域名下载分流</h1>
-        <p class="lede">按发起下载的页面域名分流（不是 CDN 地址）。本地端口也能分清项目。</p>
-        <div class="hero-controls">
-          <label class="switch-card" for="enabled">
-            <span class="switch-copy">
+        <nav class="side-nav" aria-label="设置导航">
+          <button type="button" class="nav-item" data-nav="overview">总览</button>
+          <button type="button" class="nav-item active" data-nav="rules">
+            <span>域名规则</span>
+            <span class="nav-count" id="ruleCountNav">0</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="batch">批量工具</button>
+          <button type="button" class="nav-item" data-nav="activity">最近活动</button>
+        </nav>
+
+        <div class="side-foot">
+          <label class="side-switch" for="enabled">
+            <span>
               <strong>启用分流</strong>
               <small>关闭后恢复默认下载</small>
             </span>
             <input id="enabled" type="checkbox" role="switch" />
             <span class="switch-ui" aria-hidden="true"></span>
           </label>
-          <label class="field compact default-folder">
-            <span>未匹配时的兜底文件夹</span>
-            <input id="defaultFolder" type="text" placeholder="留空 = 下载根目录" autocomplete="off" />
-          </label>
-          <button type="button" class="btn ghost" id="btnReloadTabs">扫描当前标签页</button>
+          <p class="side-note">规则保存在本机扩展存储中</p>
         </div>
-      </header>
+      </aside>
 
-      <section class="path-tip" aria-label="路径说明">
-        <span class="path-tip-dot" aria-hidden="true"></span>
-        <p>
-          保存路径 = 浏览器「下载」目录下的相对子文件夹，例如
-          <code>下载/<span id="pathPreview">站点名</span>/file.zip</code>（Windows 亦同）。Chrome 无法指定任意绝对路径。
-        </p>
-      </section>
-
-      <section class="path-tip debug-tip" aria-label="上次分流">
-        <span class="path-tip-dot" aria-hidden="true"></span>
-        <p id="lastRoute">下载一次后，这里会显示上次分流依据（用于排查 iframe/CDN）。</p>
-      </section>
-
-      <section class="panel">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">批量与优化</p>
-            <h2>勾选规则后统一改文件夹、合并或删除</h2>
+      <div class="main">
+        <header class="topbar">
+          <div class="crumb">
+            <span class="crumb-muted">工作区 /</span>
+            <span class="crumb-current">运维</span>
           </div>
-        </div>
-
-        <div class="batch-bar">
-          <label class="check-all">
-            <input type="checkbox" id="selectAll" />
-            <span>全选</span>
-          </label>
-          <span id="selectedCount" class="selected-count">已选 0</span>
-          <div class="batch-actions">
-            <button type="button" class="btn ghost sm" id="btnBatchFolder" disabled>批量改文件夹</button>
-            <button type="button" class="btn ghost sm" id="btnBatchMerge" disabled>合并到同一文件夹</button>
-            <button type="button" class="btn danger sm" id="btnBatchDelete" disabled>批量删除</button>
+          <div class="topbar-actions">
+            <span class="sys-pill" id="sysPill">
+              <span class="sys-dot" aria-hidden="true"></span>
+              <span id="sysPillText">系统正常</span>
+            </span>
+            <span id="status" class="status" role="status"></span>
           </div>
+        </header>
+
+        <div class="content">
+          <section class="hero-grid" id="sectionOverview">
+            <div class="hero-copy">
+              <p class="eyebrow">分流控制器 · 1.2</p>
+              <h1 class="hero-title">将域名下载，<br /><em>带到该去的地方。</em></h1>
+              <p class="hero-lede">
+                按发起下载的页面域名分到子文件夹。本地端口也能分清项目，避免全部堆在下载根目录。
+              </p>
+              <div class="hero-actions">
+                <button type="button" class="btn primary" id="btnAddSite">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  新建规则
+                </button>
+                <button type="button" class="btn ghost" id="btnReloadTabs">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                  扫描当前标签页
+                </button>
+                <button type="button" class="btn ghost" id="btnAddLocal">+ 本地规则</button>
+                <button type="button" class="btn ghost" id="btnAddMulti">+ 多域名同文件夹</button>
+              </div>
+            </div>
+
+            <aside class="pulse-card">
+              <div class="pulse-head">
+                <p class="mono-label">分流脉搏</p>
+                <span class="live-badge" id="liveBadge"><span class="live-dot"></span><span id="liveBadgeText">运行中</span></span>
+              </div>
+              <p class="pulse-metric" id="pulseMetric">0</p>
+              <p class="pulse-sub">条规则已就绪</p>
+              <div class="pulse-foot">
+                <div>
+                  <p class="mono-label">兜底文件夹</p>
+                  <input
+                    id="defaultFolder"
+                    class="pulse-input"
+                    type="text"
+                    placeholder="留空 = 下载根目录"
+                    autocomplete="off"
+                  />
+                </div>
+              </div>
+            </aside>
+          </section>
+
+          <section class="path-tip" aria-label="路径说明">
+            <span class="path-tip-mark" aria-hidden="true"></span>
+            <p>
+              保存路径 = 浏览器「下载」目录下的相对路径，例如
+              <code>~/Downloads/<span id="pathPreview">站点名</span>/file.zip</code>。无法指定任意绝对路径。
+            </p>
+          </section>
+
+          <section class="panel" id="sectionBatch">
+            <div class="panel-head">
+              <div>
+                <p class="mono-label">批量与优化</p>
+                <h2>勾选规则后统一改文件夹、合并或删除</h2>
+              </div>
+            </div>
+            <div class="batch-bar">
+              <label class="check-all">
+                <input type="checkbox" id="selectAll" />
+                <span>全选</span>
+              </label>
+              <span id="selectedCount" class="selected-count">已选 0</span>
+              <div class="batch-actions">
+                <button type="button" class="btn ghost sm" id="btnBatchFolder" disabled>批量改文件夹</button>
+                <button type="button" class="btn ghost sm" id="btnBatchMerge" disabled>合并到同一文件夹</button>
+                <button type="button" class="btn danger sm" id="btnBatchDelete" disabled>批量删除</button>
+              </div>
+            </div>
+            <div class="optimize-row">
+              <button type="button" class="btn ghost sm" id="btnDedupe">去重匹配键</button>
+              <button type="button" class="btn ghost sm" id="btnNormalize">规范化文件夹名</button>
+            </div>
+            <div id="folderGroups" class="folder-groups"></div>
+          </section>
+
+          <section class="panel" id="sectionRules">
+            <div class="panel-head row">
+              <div>
+                <p class="mono-label">托管域名</p>
+                <h2>规则队列 <span class="count-inline" id="ruleCount">(0)</span></h2>
+              </div>
+              <div class="toolbar">
+                <label class="search-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="ruleSearch" type="search" placeholder="搜索域名" autocomplete="off" />
+                </label>
+                <div class="seg" role="tablist" aria-label="规则类型">
+                  <button type="button" class="seg-btn active" data-filter="all">全部</button>
+                  <button type="button" class="seg-btn" data-filter="local">本地</button>
+                  <button type="button" class="seg-btn" data-filter="site">网站</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <div class="table-head" aria-hidden="true">
+                <span></span>
+                <span>域名</span>
+                <span>类型</span>
+                <span>文件夹</span>
+                <span>状态</span>
+                <span>站点</span>
+                <span class="align-end">操作</span>
+              </div>
+              <div id="rulesBody" class="table-body"></div>
+            </div>
+            <p id="rulesEmpty" class="empty">还没有规则。下载一次，或点「新建规则」添加。</p>
+            <p class="table-foot" id="tableFoot">
+              <span class="foot-dot" aria-hidden="true"></span>
+              <span id="readySummary">0 条规则就绪</span>
+            </p>
+          </section>
+
+          <section class="detail-grid" id="sectionActivity">
+            <div class="detail-main">
+              <div class="detail-head">
+                <div>
+                  <p class="mono-label">选中规则</p>
+                  <h2 id="selectedTitle">尚未选择</h2>
+                </div>
+              </div>
+              <div class="stat-row">
+                <div class="stat-cell">
+                  <p class="mono-label">文件夹</p>
+                  <p class="stat-value" id="selectedFolder">—</p>
+                </div>
+                <div class="stat-cell">
+                  <p class="mono-label">类型</p>
+                  <p class="stat-value" id="selectedType">—</p>
+                </div>
+                <div class="stat-cell">
+                  <p class="mono-label">命名</p>
+                  <p class="stat-value" id="selectedNaming">—</p>
+                </div>
+              </div>
+            </div>
+            <aside class="detail-side">
+              <p class="mono-label">最近分流</p>
+              <p class="detail-title">活动记录</p>
+              <p id="lastRoute" class="detail-body">下载一次后，这里会显示上次分流依据（用于排查内嵌页 / 内容分发）。</p>
+            </aside>
+          </section>
         </div>
-
-        <div class="optimize-row">
-          <button type="button" class="btn ghost sm" id="btnDedupe">去重 matchKey</button>
-          <button type="button" class="btn ghost sm" id="btnNormalize">规范化文件夹名</button>
-          <button type="button" class="btn ghost sm" id="btnAddMulti">+ 多域名同文件夹</button>
-        </div>
-
-        <div id="folderGroups" class="folder-groups"></div>
-      </section>
-
-      <section class="panel">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">本地调试</p>
-            <h2>localhost / IP · 按端口区分项目</h2>
-            <p class="section-desc">同一端口可能对应不同项目。未手动改名时，会跟随页面标题更新建议名。</p>
-          </div>
-          <button type="button" class="btn primary" id="btnAddLocal">+ 添加本地规则</button>
-        </div>
-        <div id="localRules" class="rule-list"></div>
-        <p id="localEmpty" class="empty">还没有本地规则。从本地站点下载一次，或点右上角添加。</p>
-      </section>
-
-      <section class="panel">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">网站规则</p>
-            <h2>常规域名</h2>
-            <p class="section-desc">按主机名匹配。多个域名填同一文件夹名即可共用。</p>
-          </div>
-          <button type="button" class="btn primary" id="btnAddSite">+ 添加网站规则</button>
-        </div>
-        <div id="siteRules" class="rule-list"></div>
-        <p id="siteEmpty" class="empty">还没有网站规则。</p>
-      </section>
-
-      <footer class="foot">
-        <span>规则保存在本机 Chrome 扩展存储中</span>
-        <span id="status" class="status" role="status"></span>
-      </footer>
+      </div>
     </div>
 
     <dialog id="editDialog">
       <form method="dialog" id="editForm">
-        <header>
-          <h3 id="dialogTitle">编辑规则</h3>
-          <p id="dialogHint">多个域名请换行填写，将共用下方同一个文件夹</p>
+        <header class="dialog-head">
+          <div>
+            <p class="mono-label" id="dialogKicker">编辑规则</p>
+            <h3 id="dialogTitle">编辑规则</h3>
+          </div>
+          <button type="button" class="icon-btn" id="btnDialogClose" value="cancel" formmethod="dialog">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
         </header>
+        <p id="dialogHint" class="dialog-hint">多个域名请换行填写，将共用下方同一个文件夹</p>
         <label class="field">
           <span>匹配地址（可多行）</span>
           <textarea id="editMatch" rows="4" required placeholder="localhost:3100&#10;127.0.0.1:3100&#10;example.com"></textarea>
@@ -134,17 +244,20 @@
           <button type="button" class="btn ghost sm" id="btnUseTitle" hidden>用当前标签页标题</button>
           <div class="spacer"></div>
           <button value="cancel" class="btn ghost sm">取消</button>
-          <button value="confirm" class="btn primary sm">保存</button>
+          <button value="confirm" class="btn accent sm">保存并应用</button>
         </div>
       </form>
     </dialog>
 
     <dialog id="batchFolderDialog">
       <form method="dialog" id="batchFolderForm">
-        <header>
-          <h3>批量设置文件夹</h3>
-          <p>选中的域名将全部下载到同一文件夹</p>
+        <header class="dialog-head">
+          <div>
+            <p class="mono-label">批量设置</p>
+            <h3>批量设置文件夹</h3>
+          </div>
         </header>
+        <p class="dialog-hint">选中的域名将全部下载到同一文件夹</p>
         <label class="field">
           <span>文件夹名称</span>
           <input id="batchFolderInput" type="text" required placeholder="例如：工作文档" list="folderSuggestions" />
@@ -152,7 +265,7 @@
         <div class="dialog-actions">
           <div class="spacer"></div>
           <button value="cancel" class="btn ghost sm">取消</button>
-          <button value="confirm" class="btn primary sm">应用</button>
+          <button value="confirm" class="btn accent sm">应用</button>
         </div>
       </form>
     </dialog>
